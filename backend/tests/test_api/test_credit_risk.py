@@ -1,13 +1,17 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from tests.test_api.conftest import AuthAPIKey
 
 client = TestClient(app)
 
 
-def test_altman_endpoint_returns_score_without_retention() -> None:
+def test_altman_endpoint_returns_score_without_retention(
+    professional_api_key: AuthAPIKey,
+) -> None:
     response = client.post(
         "/api/v1/credit-risk/altman-z-score",
+        headers=professional_api_key.headers,
         json={
             "model": "public_manufacturing",
             "working_capital": "1200000.00",
@@ -29,9 +33,12 @@ def test_altman_endpoint_returns_score_without_retention() -> None:
     assert response.headers["Cache-Control"] == "no-store"
 
 
-def test_altman_endpoint_rejects_missing_public_equity_value() -> None:
+def test_altman_endpoint_rejects_missing_public_equity_value(
+    professional_api_key: AuthAPIKey,
+) -> None:
     response = client.post(
         "/api/v1/credit-risk/altman-z-score",
+        headers=professional_api_key.headers,
         json={
             "model": "public_manufacturing",
             "working_capital": "1200000.00",
@@ -43,4 +50,6 @@ def test_altman_endpoint_rejects_missing_public_equity_value() -> None:
         },
     )
 
-    assert response.status_code == 422
+    assert response.status_code == 400
+    body = response.json()
+    assert body["error"]["code"] == "VALIDATION_ERROR"

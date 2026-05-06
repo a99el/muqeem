@@ -1,5 +1,10 @@
 from app.engines.credit_risk import AltmanInput, AltmanModelType, calculate_altman_z_score
-from app.schemas.credit_risk import AltmanRatios, AltmanZScoreRequest, AltmanZScoreResponse
+from app.schemas.credit_risk import (
+    AltmanRatios,
+    AltmanZone,
+    AltmanZScoreRequest,
+    AltmanZScoreResponse,
+)
 
 
 def score_altman_z(payload: AltmanZScoreRequest) -> AltmanZScoreResponse:
@@ -20,8 +25,7 @@ def score_altman_z(payload: AltmanZScoreRequest) -> AltmanZScoreResponse:
     return AltmanZScoreResponse(
         model=payload.model,
         z_score=result.z_score,
-        zone=result.zone,
+        zone=AltmanZone(result.zone),
         interpretation=result.interpretation,
         ratios=AltmanRatios(**result.ratios),
     )
-

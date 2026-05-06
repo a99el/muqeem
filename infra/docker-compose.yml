@@ -1,38 +1,36 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: muqeem-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-muqeem}
-      POSTGRES_USER: ${POSTGRES_USER:-muqeem}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-muqeem_local_password}
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "8000:8000"
+    env_file:
+      - ../backend/.env
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ../backend:/app
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: muqeem
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: muqeem
+    ports:
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+    restart: unless-stopped
 
   redis:
-    image: redis:7-alpine
-    container_name: muqeem-redis
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    image: redis:7
     ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - "6379:6379"
+    restart: unless-stopped
 
 volumes:
   postgres_data:
-  redis_data:
-

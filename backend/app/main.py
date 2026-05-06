@@ -1,8 +1,12 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_router
+from app.core.auth_middleware import AuthRateLimitAuditMiddleware
 from app.core.config import get_settings
+from app.core.exceptions import http_exception_handler, validation_exception_handler
 from app.core.middleware import SecurityHeadersMiddleware
 
 
@@ -22,11 +26,14 @@ def create_app() -> FastAPI:
     )
 
     app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(AuthRateLimitAuditMiddleware)
+    app.add_exception_handler(RequestValidationError, validation_exception_handler)
+    app.add_exception_handler(StarletteHTTPException, http_exception_handler)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST"],
+        allow_methods=["DELETE", "GET", "POST"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Request-ID"],
     )
 
@@ -35,4 +42,3 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
-
