@@ -6,17 +6,18 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12-blue)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111-green)](https://fastapi.tiangolo.com)
-[![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-147%20Passing-brightgreen)]()
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 ---
 
 ## Live API
-https://api.muqeem.sa/v1/docs
+Public deployment pending. Local docs are available at:
+http://localhost:8000/api/v1/docs
 
 ## Try Without a Key
 ```bash
-curl -X POST https://api.muqeem.sa/v1/demo/altman-z \
+curl -X POST http://localhost:8000/api/v1/auth/sandbox \
   -H "Content-Type: application/json"
 ```
 
@@ -109,7 +110,7 @@ curl -X POST https://api.muqeem.sa/v1/credit-risk/altman-z-public \
 
 ```bash
 # 1. Clone
-git clone https://github.com/YOUR_USERNAME/muqeem.git
+git clone https://github.com/a99el/muqeem.git
 cd muqeem
 
 # 2. Start services
